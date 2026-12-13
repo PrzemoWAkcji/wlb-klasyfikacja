@@ -6,6 +6,8 @@ on:
     - cron: "0 19 * * 0"
     - cron: "0 21 * * 0"
     - cron: "0 19 * * 3"
+    # Finał 13.12.2026: co 5 minut od 08:00 do 23:00 czasu Warszawy (UTC+1)
+    - cron: "*/5 7-22 13 12 *"
   workflow_dispatch:
   push:
     branches: [main]
@@ -29,12 +31,23 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Ogranicz częste odświeżanie do dnia finału 2026
+        id: window
+        run: |
+          if [ "${GITHUB_EVENT_NAME}" != "schedule" ] || [ "$(TZ=Europe/Warsaw date +%F)" = "2026-12-13" ]; then
+            echo "active=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "active=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/setup-python@v7
+        if: steps.window.outputs.active == 'true'
         with:
           python-version: "3.12"
 
       # surowe wyniki z Roster trzymamy w cache Actions, żeby nie pobierać co raz całej historii
       - uses: actions/cache@v6
+        if: steps.window.outputs.active == 'true'
         with:
           path: data/raw
           key: wlb-raw-${{ github.run_id }}
@@ -42,12 +55,13 @@ jobs:
 
       - name: Pobierz wyniki i przelicz klasyfikację
         id: update
+        if: steps.window.outputs.active == 'true'
         run: |
           python update.py | tee update.log
           echo "status=$(tail -n 1 update.log)" >> "$GITHUB_OUTPUT"
 
       - name: Zapisz zmiany w repozytorium
-        if: steps.update.outputs.status == 'ZMIANA'
+        if: steps.window.outputs.active == 'true' && steps.update.outputs.status == 'ZMIANA'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -57,7 +71,7 @@ jobs:
 
       # GitHub wyłącza harmonogram po 60 dniach bez commitów – w przerwie wakacyjnej robimy pusty commit
       - name: Podtrzymanie harmonogramu
-        if: steps.update.outputs.status != 'ZMIANA'
+        if: steps.window.outputs.active == 'true' && steps.update.outputs.status != 'ZMIANA'
         run: |
           last=$(git log -1 --format=%ct)
           if [ $(( $(date +%s) - last )) -gt $(( 45 * 86400 )) ]; then
@@ -68,11 +82,11 @@ jobs:
           fi
 
       - uses: actions/configure-pages@v6
-        if: steps.update.outputs.status == 'ZMIANA' || github.event_name != 'schedule'
+        if: steps.window.outputs.active == 'true' && (steps.update.outputs.status == 'ZMIANA' || github.event_name != 'schedule')
       - uses: actions/upload-pages-artifact@v5
-        if: steps.update.outputs.status == 'ZMIANA' || github.event_name != 'schedule'
+        if: steps.window.outputs.active == 'true' && (steps.update.outputs.status == 'ZMIANA' || github.event_name != 'schedule')
         with:
           path: site
       - id: deploy
         uses: actions/deploy-pages@v5
-        if: steps.update.outputs.status == 'ZMIANA' || github.event_name != 'schedule'
+        if: steps.window.outputs.active == 'true' && (steps.update.outputs.status == 'ZMIANA' || github.event_name != 'schedule')
