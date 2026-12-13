@@ -32,7 +32,7 @@ Wynik: `site/index.html` (otwórz w przeglądarce). Wymaga tylko Pythona 3, bez 
 
 ## Monitor finału i Telegram
 
-`monitor.py` obsługuje halowe rekordy WLB (również wyrównania) oraz podium
+`monitor.py` obsługuje halowe rekordy WLB (również wyrównania) oraz pierwszą szóstkę
 całego cyklu. Podium czeka na `resultsComplete=true` w nadrzędnej konkurencji
 i wszystkich jej seriach. Kategorie łączone rozdzielane są według rocznika.
 Nierozstrzygnięty remis jest oznaczany do decyzji organizatora.

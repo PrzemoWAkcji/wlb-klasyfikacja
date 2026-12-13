@@ -29,11 +29,12 @@ class MonitorTest(unittest.TestCase):
         changes,_=notifications(state,live,set(),[],base)
         self.assertEqual(len(changes),1); self.assertIsNone(changes[0][2])
     def test_podium_seven_rounds_and_completion(self):
-        history=[meet([row(1),row(2,91000),row(3,92000),row(4,93000)],i) for i in range(1,7)]
-        live=meet([row(1),row(2,91000),row(3,92000),row(4,93000)])
+        history=[meet([row(a,89000+a*1000) for a in range(1,8)],i) for i in range(1,7)]
+        live=meet([row(a,89000+a*1000) for a in range(1,8)])
         self.assertEqual(podiums(history,live,set()),{})
         text=podiums(history,live,{K})[K]
-        self.assertIn('1. Zawodnik 1',text); self.assertIn('7 pkt',text); self.assertNotIn('Zawodnik 4',text)
+        self.assertIn('TOP 6',text); self.assertIn('1. Zawodnik 1',text); self.assertIn('7 pkt',text)
+        self.assertIn('6. Zawodnik 6',text); self.assertNotIn('Zawodnik 7',text)
         self.assertIn('Brak zawodników',podiums(history[:-1],live,{K})[K])
     def test_archive_excludes_final_and_stadium(self):
         archive={K:{'2025':{'t':900},'2026':{'t':800}},'60-M-10-S':{'2025':{'t':700}}}

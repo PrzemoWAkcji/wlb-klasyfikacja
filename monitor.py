@@ -126,10 +126,10 @@ def podiums(history, live, ready):
                 ranked.append((sum(p for p, _ in sorted(starts)[:7]), min(t for _, t in starts), str(aid), r['name'], r['club']))
         ranked.sort()
         lines = []
-        for i, r in enumerate(ranked[:3], 1):
+        for i, r in enumerate(ranked[:6], 1):
             lines.append(f'{i}. {r[3]} — {r[4] or "bez klubu"} — {r[0]} pkt')
-        ties = any(a[:2] == b[:2] for a, b in zip(ranked[:3], ranked[1:4]))
-        out[k] = '🏅 KLASYFIKACJA CYKLU\n' + title(k, year) + '\n' + ('\n'.join(lines) or 'Brak zawodników z wymaganymi 7 startami.') + ('\n⚠️ Nierozstrzygnięty remis — kolejność wymaga decyzji organizatora.' if ties else '') + '\nPo zakończeniu konkurencji w Roster; 7 najlepszych rund.'
+        ties = any(a[:2] == b[:2] for a, b in zip(ranked[:6], ranked[1:7]))
+        out[k] = '🏅 TOP 6 — KLASYFIKACJA CYKLU\n' + title(k, year) + '\n' + ('\n'.join(lines) or 'Brak zawodników z wymaganymi 7 startami.') + ('\n⚠️ Nierozstrzygnięty remis — kolejność wymaga decyzji organizatora.' if ties else '') + '\nPo zakończeniu konkurencji w Roster; 7 najlepszych rund.'
     return out
 
 def notifications(state, live, ready, history, base):
