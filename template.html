@@ -251,7 +251,8 @@ function render() {
   const next = S.rounds.find(r => !r.id);
   $("status").innerHTML = remaining > 0
     ? `Po <b>${S.done} z ${S.planned}</b> rund. Najbliższa runda: <b>${longDate(next.date)}</b>.`
-    : `Sezon zakończony: <b>${S.done} rund</b>.`;
+    : `Sezon zakończony: <b>${S.done} rund</b>.` + (DATA.next
+      ? ` Sezon ${DATA.next.season} startuje <b>${longDate(DATA.next.date)}</b>${DATA.next.venue ? ` (${DATA.next.venue.toLowerCase()})` : ""}.` : "");
 
   const c = cats(st.s).find(c => c.d === st.d && c.g === st.g && c.y === st.y);
   const nCls = c.rows.filter(r => r.rk).length;

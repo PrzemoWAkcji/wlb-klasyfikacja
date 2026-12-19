@@ -122,6 +122,11 @@ for rk, byseason in archive.items():
     hits.sort(key=lambda h: (h["date"], h["n"]))
     records[rk] = {"t": best, "h": hits}
 out["records"] = records
+# pierwsza runda najbliższego sezonu, który ma terminarz, ale nie ma jeszcze wyników
+upcoming = [y for y in sorted(PLAN) if PLAN[y] and seasons and y > max(seasons)]
+if upcoming:
+    date, venue = PLAN[upcoming[0]][0]
+    out["next"] = {"season": upcoming[0], "date": date, "venue": venue}
 with open(ARCHIVE_PATH, "w", encoding="utf-8") as f:
     json.dump(archive, f, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
 
